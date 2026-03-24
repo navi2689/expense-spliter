@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SplitChain — Stellar Soroban Expense Splitter</title>
+    <meta name="description" content="Split group expenses transparently on the Stellar blockchain using a Soroban smart contract." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- ─── Animated Background ─── -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
+    <div class="bg-glow bg-glow--3"></div>
+
+    <!-- ─── Navbar ─── -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar__brand">
+            <span class="navbar__icon">💸</span>
+            <span class="navbar__title">SplitChain</span>
+        </div>
+        <div class="navbar__actions">
+            <span class="badge" id="modeBadge">Demo Mode</span>
+            <div class="wallet-input-group">
+                <input type="text" id="manualWalletInput" class="form__input form__input--small" placeholder="Freighter Address…" />
+                <button class="btn btn--outline" id="connectBtn">
+                    <span class="btn__dot"></span>
+                    Connect Wallet
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Hero ─── -->
+    <header class="hero">
+        <div class="hero__content">
+            <h1 class="hero__title">
+                <span class="hero__title-line">Decentralized</span>
+                <span class="hero__title-line hero__title-line--gradient">Expense Splitter</span>
+            </h1>
+            <p class="hero__subtitle">
+                Split group expenses transparently on the Stellar blockchain.
+                Track who paid, who owes — powered by Soroban smart contracts.
+            </p>
+        </div>
+    </header>
+
+    <!-- ─── Status Bar ─── -->
+    <section class="status-bar" id="statusBar">
+        <div class="status-bar__item">
+            <span class="status-bar__label">Network</span>
+            <span class="status-bar__value" id="networkValue">Testnet</span>
+        </div>
+        <div class="status-bar__divider"></div>
+        <div class="status-bar__item">
+            <span class="status-bar__label">Wallet</span>
+            <span class="status-bar__value" id="walletValue">Not connected</span>
+        </div>
+        <div class="status-bar__divider"></div>
+        <div class="status-bar__item">
+            <span class="status-bar__label">Total Expense</span>
+            <span class="status-bar__value" id="totalExpenseValue">—</span>
+        </div>
+        <div class="status-bar__divider"></div>
+        <div class="status-bar__item">
+            <span class="status-bar__label">Per Person</span>
+            <span class="status-bar__value" id="shareValue">—</span>
+        </div>
+    </section>
+
+    <!-- ─── Main Cards ─── -->
+    <main class="cards">
+        <!-- Initialize Expense Card -->
+        <section class="card card--init" id="initCard">
+            <div class="card__header">
+                <div class="card__icon-wrap card__icon-wrap--init">🧾</div>
+                <div>
+                    <h2 class="card__title">Initialize Expense</h2>
+                    <p class="card__desc">Set up a new shared expense group</p>
+                </div>
+            </div>
+            <form class="form" id="initForm">
+                <div class="form__group">
+                    <label class="form__label" for="totalAmountInput">Total Amount</label>
+                    <input class="form__input" id="totalAmountInput" type="number" min="1"
+                        placeholder="e.g. 3000" required />
+                </div>
+                <div class="form__group">
+                    <label class="form__label" for="participantsInput">Participants (one address per line)</label>
+                    <textarea class="form__input form__textarea" id="participantsInput"
+                        placeholder="GABC…1234&#10;GXYZ…5678&#10;GDEF…9012"
+                        rows="4" required></textarea>
+                </div>
+                <div class="split-preview" id="splitPreview">
+                    <span class="split-preview__label">Split Preview</span>
+                    <span class="split-preview__value" id="splitPreviewValue">Enter amount & participants above</span>
+                </div>
+                <button class="btn btn--primary btn--full" type="submit" id="initBtn">
+                    <span class="btn__icon">🚀</span> Initialize Expense
+                </button>
+            </form>
+            <div class="card__result hidden" id="initResult"></div>
+        </section>
+
+        <!-- Mark Paid Card -->
+        <section class="card card--pay" id="payCard">
+            <div class="card__header">
+                <div class="card__icon-wrap card__icon-wrap--pay">✅</div>
+                <div>
+                    <h2 class="card__title">Mark as Paid</h2>
+                    <p class="card__desc">Confirm your share payment on-chain</p>
+                </div>
+            </div>
+            <form class="form" id="payForm">
+                <div class="form__group">
+                    <label class="form__label" for="payAddressInput">Your Address</label>
+                    <input class="form__input" id="payAddressInput" type="text"
+                        placeholder="Your Stellar address (GABC…)" required />
+                </div>
+                <button class="btn btn--success btn--full" type="submit" id="payBtn">
+                    <span class="btn__icon">💳</span> Mark Paid
+                </button>
+            </form>
+            <div class="card__result hidden" id="payResult"></div>
+        </section>
+    </main>
+
+    <!-- ─── Quick Actions ─── -->
+    <section class="quick-actions" id="quickActions">
+        <button class="btn btn--outline btn--action" id="getShareBtn">
+            <span class="btn__icon">📊</span> Get Share Amount
+        </button>
+        <button class="btn btn--outline btn--action" id="checkStatusBtn">
+            <span class="btn__icon">🔍</span> Check My Status
+        </button>
+    </section>
+
+    <!-- ─── All Participants Table ─── -->
+    <section class="participants-section" id="participantsSection">
+        <div class="participants-section__header">
+            <h2 class="participants-section__title">👥 All Participants</h2>
+            <button class="btn btn--outline btn--small" id="refreshAllBtn">Refresh</button>
+        </div>
+        <div class="participants-list" id="participantsList">
+            <p class="participants-list__empty">No expense initialized yet. Use the Initialize panel above.</p>
+        </div>
+    </section>
+
+    <!-- ─── Toast ─── -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ─── Footer ─── -->
+    <footer class="footer">
+        <p>Built with ❤️ on <strong>Stellar Soroban</strong> · Expense Splitter Smart Contract</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
