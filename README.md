@@ -4,7 +4,7 @@ A decentralized expense tracking system where group payments are transparent and
 
 ## Deployment Details
 
-*   **Contract ID / Address:** `[Insert Correct Contract ID Here]`
+*   **Contract ID / Address:** `CCGI26FZKUOZBC5R7OLOZP6A7QP7AKT5VCD2342NIU5PIYEW7PLCM32X`
 *   **Network:** Stellar Testnet
 *   **Deployment Link:** `[Insert Deployment URL Here]`
 
